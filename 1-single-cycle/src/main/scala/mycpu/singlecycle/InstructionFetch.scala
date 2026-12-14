@@ -55,5 +55,8 @@ class InstructionFetch(resetPc: Long) extends Module {
   // order, whether or not it completes in this cycle. The PC register moves there only when the
   // current instruction is done with: an instruction that waits for a device, or that halts the
   // core, must find the PC unchanged in the next cycle (bootcamp 5.4; handout §T1.1).
-  ?
+  io.next_pc := Mux(io.redirect.valid, io.redirect.bits, io.pc_plus4)
+  when(io.commit) {
+    pc := io.next_pc
+  }
 }
