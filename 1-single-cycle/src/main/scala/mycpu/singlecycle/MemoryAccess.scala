@@ -90,8 +90,9 @@ class MemoryAccess extends Module {
   // access to make; see the note on stray requests above this class. `access`, `done` and
   // `access_data` are as the header of this class describes them; `access_data` is taken before
   // any sign extension (`TrapRetire` in common/Sim.scala; bootcamp 5.4; handout §T1.4, §T1.5).
-  io.access         := ?
-  io.dmem.req.valid := ?
-  io.done           := ?
-  io.access_data    := ?
+  val access_mask = MuxLookup(size, "hffffffff".U)(Seq(0.U -> "h000000ff".U, 1.U -> "h0000ffff".U))
+  io.access         := io.enable && (io.load || io.store) && !io.misaligned
+  io.dmem.req.valid := io.access
+  io.done           := !io.access || io.dmem.resp.valid
+  io.access_data    := Mux(io.load, read_bytes, io.store_data) & access_mask
 }
