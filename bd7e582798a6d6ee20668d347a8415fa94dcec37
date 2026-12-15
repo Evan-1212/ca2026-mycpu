@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "student": "P76151432",
+ "email": "151527290+Evan-1212@users.noreply.github.com",
+ "head": "bd7e582798a6d6ee20668d347a8415fa94dcec37",
+ "base": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala"
+ ],
+ "change_sha256": "6fe35a8af1a35cd8c76c5d2ca7420a7eb0878d5689bbb1fdadadb259ccac196a",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+   "line": 202,
+   "exercise": "1.10",
+   "quote": "      r.rd      := write_back.io.retire_rd",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "In CPU.scala, this line records the destination register of the instruction using write_back.io.retire_rd. Since io.retire.valid is asserted when the instruction completes, the value of r.rd matters in the same cycl that the instruction retires. This value is passed to io.retire.bits.rd and is used by the verification harness to compare the retire record with the golden model."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 73,
+   "exercise": "1.5",
+   "quote": "    lane_data(i)   := rs2_bytes(i.U - offset) // wraps for lanes below offset; those are not written",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "In MemoryAccess.scala, i.U - offset is used to select the correct byte from rs2_bytes for each byte lane. For example, when offset is 1, lane 1 should receive rs2_byte(0). If addition is used instead of subtraction, lane 1 will receive rs2_byte(2), causing the wrong byte to be written to memory. Although subtraction may wrap when i is smaller than offset, lane_strobe(i) is false for these lanes. Therefore, their values do not affect the memory contents."
+  }
+ ],
+ "answered_at": "2026-12-15T19:51:02+0800"
+}
