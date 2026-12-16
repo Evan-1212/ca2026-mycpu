@@ -131,10 +131,10 @@ class Divider(val latency: Int = Divider.DIV_LATENCY, mutant: Option[String] = N
   // without a division, and `special_quotient` and `special_remainder` are the results it gives
   // (Unprivileged spec, "M" extension, division operations and the table of their special
   // cases; handout §T2.3).
-  val overflow          = ?
+  val overflow          = is_signed && quotient === 0x80000000.U && divisor === 0xffffffff.U
   val is_special        = divide_by_zero || overflow
-  val special_quotient  = ?
-  val special_remainder = ?
+  val special_quotient  = Mux(divide_by_zero, 0xffffffff.U, 0x80000000.U)
+  val special_remainder = Mux(divide_by_zero, quotient, 0.U)
   val special_result    = Mux(wants_remainder, special_remainder, special_quotient)
 
   when(state === DivState.Setup) {
@@ -149,7 +149,14 @@ class Divider(val latency: Int = Divider.DIV_LATENCY, mutant: Option[String] = N
   // the operation returns (the quotient or the remainder) must be negated afterwards. Signed
   // division rounds toward zero, and dividend = divisor x quotient + remainder holds
   // (Unprivileged spec, "M" extension; bootcamp 2.4 and 2.7 for two's complement).
-  ?
+  when(state === DivState.Setup) {
+    val dividend          = Mux(is_signed && quotient(31), (~quotient).asUInt + 1.U, quotient)
+    val divisor_magnitude = Mux(is_signed && divisor(31), (~divisor).asUInt + 1.U, divisor)
+
+    quotient      := dividend
+    divisor       := divisor_magnitude
+    negate_result := is_signed && Mux(wants_remainder, quotient(31), quotient(31) ^ divisor(31))
+  }
 
   // The iterations. Invariant, before and after each one: `remainder` and the top bits of
   // `quotient` are what is left of the dividend, the low `count` bits of `quotient` are the
@@ -190,7 +197,7 @@ class Divider(val latency: Int = Divider.DIV_LATENCY, mutant: Option[String] = N
   // [CA26: Exercise 2.4] Special cases and signs
   // Contract: the result of the operation, from the unsigned result of the iterations and the
   // sign decided in the setup cycle.
-  val signed_result = ?
+  val signed_result = Mux(negate_result, (~unsigned_result).asUInt + 1.U, unsigned_result)
   val result        = if (mutant.contains("no-sign-fix")) unsigned_result else signed_result
   io.resp.bits := Mux(state === DivState.Setup, special_result, result)
 
