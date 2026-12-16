@@ -131,9 +131,9 @@ class Divider(val latency: Int = Divider.DIV_LATENCY, mutant: Option[String] = N
   // without a division, and `special_quotient` and `special_remainder` are the results it gives
   // (Unprivileged spec, "M" extension, division operations and the table of their special
   // cases; handout §T2.3).
-  val overflow          = is_signed && quotient === 0x80000000.U && divisor === 0xffffffff.U
+  val overflow          = is_signed && quotient === "h80000000".U(32.W) && divisor === "hffffffff".U(32.W)
   val is_special        = divide_by_zero || overflow
-  val special_quotient  = Mux(divide_by_zero, 0xffffffff.U, 0x80000000.U)
+  val special_quotient  = Mux(divide_by_zero, "hffffffff".U(32.W), "h80000000".U(32.W))
   val special_remainder = Mux(divide_by_zero, quotient, 0.U)
   val special_result    = Mux(wants_remainder, special_remainder, special_quotient)
 
