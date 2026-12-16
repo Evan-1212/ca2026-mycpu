@@ -99,7 +99,7 @@ class Execute(divLatency: Int = Divider.DIV_LATENCY, mutant: Option[String] = No
   divider.io.kill              := io.kill
 
   divider.io.req.valid                             := io.valid && io.m.div
-  io.done                                          := !io.m.div || divider.io.req.ready
+  io.done                                          := !io.m.div || divider.io.resp.valid
   if (mutant.contains(Execute.NoDivStall)) io.done := true.B
 
   // [CA26: Exercise 2.1] The rows of the decode table, and the result of the execute stage
