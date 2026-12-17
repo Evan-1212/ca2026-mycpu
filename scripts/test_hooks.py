@@ -157,6 +157,18 @@ class ChangeIdTest(HookTest):
         self.assertEqual(len(re.findall(r"^Change-Id:", r.message(), re.M)), 1)
         self.assertEqual(r.run("scripts/chain.sh", "verify").returncode, 0)
 
+    def test_a_rechained_commit_follows_the_message_rules(self):
+        r = self.repo()
+        self.assertEqual(r.commit(GOOD).returncode, 0)
+        two = GOOD + "\nChange-Id: I" + "1" * 40 + "\nChange-Id: I" + "2" * 40 + "\n"
+        self.assertEqual(r.commit(two, hooks=False).returncode, 0)
+        fix = r.run("scripts/chain.sh", "rechain")
+        self.assertEqual(fix.returncode, 0, fix.stdout + fix.stderr)
+        self.assertIn("Rechained: yes", r.message())
+        # the trailer that rechain adds must pass the rules that commitlog.sh applies
+        log = r.run("scripts/commitlog.sh")
+        self.assertEqual(log.returncode, 0, log.stdout + log.stderr)
+
     def test_post_rewrite_advises_and_never_fails(self):
         r = self.repo()
         self.assertEqual(r.commit(GOOD).returncode, 0)
