@@ -213,7 +213,9 @@ class CPU(
   // lists the effects that must not happen. Every effect below is gated by `commit` or `trap`
   // alone, and `MemoryAccess` explains why a request on the data port is an effect in itself
   // (`CsrFile` for the contract of its ports; handout §T3.2).
-  ?
+  trap             := take_interrupt || (completes && exception.valid)
+  commit           := completes && !trap
+  memory.io.enable := fetched && !take_interrupt
 
   csr.io.trap.interrupt := take_interrupt
   csr.io.trap.exception := trap && !take_interrupt
