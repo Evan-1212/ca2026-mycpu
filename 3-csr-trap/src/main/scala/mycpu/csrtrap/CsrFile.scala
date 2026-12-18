@@ -367,7 +367,10 @@ class CsrFile(mtvecReset: Long = 0x80000000L) extends Module {
   // saved and leaves the saved copy in the state the specification gives it. `MPP` is hardwired
   // in an M-mode-only hart and needs nothing (Privileged spec §3.1.6.1, "Privilege and Global
   // Interrupt-Enable Stack in mstatus register", and §3.3.2, "Trap-Return Instructions").
-  ?
+  when(mret_taken) {
+    mstatus_mie  := mstatus_mpie
+    mstatus_mpie := true.B
+  }
 
   // [CA26: Exercise 3.4] Where a trap goes
   // Contract: `io.trap.handler_pc` is the address of the handler by `mtvec` (`mtvec_base` is
@@ -394,7 +397,21 @@ class CsrFile(mtvecReset: Long = 0x80000000L) extends Module {
   // high, and what `mtval` gets). Nothing else writes these registers in such a cycle: a CSR
   // write and an `mret` are canceled above (Privileged spec §3.1.6.1 for `mstatus`, §3.1.14
   // `mepc`, §3.1.15 `mcause` and its Interrupt bit, §3.1.16 `mtval`; handout §T3.2).
-  ?
+  when(io.trap.interrupt) {
+    mepc             := io.trap.epc
+    mcause_interrupt := true.B
+    mcause_code      := irq_cause
+    mtval            := 0.U
+    mstatus_mpie     := mstatus_mie
+    mstatus_mie      := false.B
+  }.elsewhen(io.trap.exception) {
+    mepc             := io.trap.epc
+    mcause_interrupt := false.B
+    mcause_code      := io.trap.cause
+    mtval            := io.trap.tval
+    mstatus_mpie     := mstatus_mie
+    mstatus_mie      := false.B
+  }
 }
 
 object CsrFile {
