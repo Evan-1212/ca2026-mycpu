@@ -304,7 +304,27 @@ object CPU {
     // exception priority"); T3-02 fixes the order of the two memory causes. `c` has what the
     // stages found, with the target of a jump or branch and the address of an access
     // (`ExceptionCauses`; handout §T3.2).
-    ?
+    exception.valid := c.fetch_fault || c.illegal || c.target_misaligned ||
+      c.ecall || c.ebreak || c.misaligned || c.fault
+
+    exception.bits := MuxCase(
+      RaisedException(0.U, 0.U),
+      Seq(
+        c.fetch_fault       -> RaisedException(Trap.InstAccessFault.U, c.pc),
+        c.illegal           -> RaisedException(Trap.Illegal.U, c.inst),
+        c.target_misaligned -> RaisedException(Trap.InstMisaligned.U, c.target),
+        c.ecall             -> RaisedException(Trap.EcallM.U, 0.U),
+        c.ebreak            -> RaisedException(Trap.Breakpoint.U, c.pc),
+        c.misaligned        -> RaisedException(
+          Mux(c.store, Trap.StoreMisaligned.U, Trap.LoadMisaligned.U),
+          c.addr
+        ),
+        c.fault -> RaisedException(
+          Mux(c.store, Trap.StoreAccess.U, Trap.LoadAccessFault.U),
+          c.addr
+        )
+      )
+    )
     exception
   }
 }
