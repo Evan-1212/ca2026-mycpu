@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "P76151432",
+ "email": "151527290+Evan-1212@users.noreply.github.com",
+ "head": "dd85012bc9fc7e1171125646675c1d02c46e1e30",
+ "base": "f772b1b87434e2f1326cf058096d7d3452e8ea99",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+  "software/programs/quiz-enc/routines.S"
+ ],
+ "change_sha256": "803acdd94bd03e9a3bf0c4b2f01a9c628b099c795b0480d2e6747f053c10b5ca",
+ "questions": [
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 36,
+   "exercise": null,
+   "quote": "    slli    t1, t1, 25",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "The slli instruction reads t1, shifts its value left by 25 bits, and writes the result back to t1. Since t1 is caller-saved, the routine can modify it without restoring its original value, but it must preserve all callee-saved registers."
+  },
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+   "line": 366,
+   "exercise": "3.3",
+   "quote": "  io.irq.valid := mstatus_mie && io.irq.wake",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "When mti_pending is true and mstatus_mie is false, io.irq.wake is true but io.irq.valid is false. If mstatus_mie is ignored, T3InterruptSpec will fail because the core takes an interrupt even when global interrupts are disabled."
+  }
+ ],
+ "answered_at": "2026-12-19T14:52:11+0800"
+}
